@@ -19,7 +19,7 @@ class Tag(models.Model):
     ] 
     
     name = models.CharField(max_length=100,choices=CHOICES,unique=True)
-    
+    slug = models.SlugField(unique=True)
     
     def __str__(self):
         return self.name    
@@ -31,6 +31,15 @@ class Product(models.Model):
      price = models.DecimalField(max_digits=10,decimal_places=2)
      description = models.TextField()
      tag = models.ManyToManyField(Tag,through='ProductTag',related_name='products')
+     related_products = models.ManyToManyField('self', blank=True)
+     
+     @property
+     def primary_image_url(self):
+         image = self.productimage.filter(is_primary=True).first() or self.productimage.first()
+         
+         if image:
+             return image.image_url
+         return None
      
      def __str__(self):
          return self.name
